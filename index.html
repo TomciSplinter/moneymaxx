@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money Maxxing</title>
+<meta name="description" content="Money Maxxing: a grown cat in a red sequin suit who makes it rain in a glossy Y2K club.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Money Maxxing">
+<meta property="og:description" content="He doesn't save money. He maxxes it.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Money Maxxing">
+<meta name="twitter:image" content="og.jpg">
+<meta name="theme-color" content="#14031f">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/audiowide.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: smug, rich, playful; short boasts, never a lecture.
+   IDEA: a glossy Y2K music video you scroll through: counting room, dive through the money counter, VIP club.
+   PICTURE: full-screen WebGL club through a fisheye lens, the red-sequin cat lit by a mirror ball and a light-up floor.
+   COLOUR and TYPE: deep violet night, hot pink + cyan neon, chrome; Audiowide for labels, Nunito Black for text, Rubik Mono One for numbers.
+   LAYOUT: game HUD like the old cash-count games: logo top-left, menu bottom-left, links + sound + cash top-right, panels on the right. */
+@font-face{font-family:Audiowide;src:url(fonts/audiowide.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito-800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;font-weight:900;src:url(fonts/nunito-900.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Rubik Mono One';src:url(fonts/rubik-mono-one.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--pink:#ff3fd2;--hot:#ff1f8e;--cyan:#38e8ff;--violet:#9b4dff;--gold:#ffd34a;--ink:#fff;--soft:#ffe6fa;--deep:#14031f;
+  --f-ui:Audiowide,'Arial Black',sans-serif;--f-body:Nunito,'Arial Rounded MT Bold',system-ui,sans-serif;--f-num:'Rubik Mono One',Audiowide,monospace;--edge:clamp(14px,3.4vw,48px);
+  --chrome:linear-gradient(180deg,#fff 0%,#c9c3e6 38%,#6b6494 52%,#e9e5ff 74%,#fff 100%)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:var(--deep);color:var(--ink);overflow:hidden;font-family:var(--f-body);font-weight:800;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.bar{position:fixed;left:0;right:0;height:0;background:#000;z-index:5;pointer-events:none;transition:height .9s cubic-bezier(.6,0,.2,1)}
+.bar.t{top:0}.bar.b{bottom:0}
+body.cine .bar{height:8vh}
+.flash{position:fixed;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- glossy pill buttons (chrome rim, candy fill, wet highlight) ---------- */
+.gb,nav button{position:relative;overflow:hidden;cursor:pointer;font:400 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #6a004f;
+  padding:15px 20px 14px;min-height:44px;border-radius:999px;border:2px solid transparent;
+  background:linear-gradient(180deg,#ff7be4 0%,#e02bb8 50%,#9a1286 100%) padding-box,var(--chrome) border-box;
+  box-shadow:0 5px 16px #ff3fd240,inset 0 -4px 8px #5a005088;transition:transform .1s,filter .15s}
+.gb::before,nav button::before{content:"";position:absolute;left:9%;right:9%;top:2px;height:46%;border-radius:999px;background:linear-gradient(180deg,#ffffffd9,#ffffff14);pointer-events:none}
+.gb:hover,nav button:hover{filter:brightness(1.12) saturate(1.1)}
+.gb:active,nav button:active{transform:translateY(2px) scale(.98)}
+nav button[aria-pressed=true],.gb.cy{color:#032a3a;text-shadow:0 1px 0 #e4ffff;background:linear-gradient(180deg,#d8feff 0%,#5ff0ff 48%,#0fa6cf 100%) padding-box,var(--chrome) border-box;box-shadow:0 5px 18px #38e8ff55,inset 0 -4px 8px #00566e77}
+.gb:focus-visible,nav button:focus-visible,.lk:focus-visible,#lever:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* ---------- frosted glass panels with a chrome rim ---------- */
+.panel{position:relative;border-radius:26px;border:2px solid transparent;
+  background:linear-gradient(160deg,#ff8ae838,#7b2cff30 55%,#38e8ff2a) padding-box,linear-gradient(160deg,#2a0b44d9,#16052ad9) padding-box,var(--chrome) border-box;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 18px 40px #0008,0 0 30px #ff3fd233,inset 0 1px 0 #fff6}
+.panel::before{content:"";position:absolute;left:18px;right:18px;top:3px;height:36px;border-radius:20px;background:linear-gradient(180deg,#ffffff38,#fff0);pointer-events:none}
+
+/* ---------- HUD ---------- */
+.ui{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1s}
+.ui.on{opacity:1}
+.logo{position:absolute;left:var(--edge);top:calc(clamp(10px,3vh,32px) + env(safe-area-inset-top));display:grid;justify-items:start;gap:2px}
+.logo h1{margin:0;line-height:0}
+.logo img{display:block;width:clamp(210px,24vw,380px);height:auto;filter:drop-shadow(0 4px 14px #ff3fd266);animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-.6deg)}}
+.tag{margin-left:8%;font:400 9px/1.4 var(--f-ui);letter-spacing:.32em;color:var(--soft);text-shadow:0 0 10px #ff3fd2,0 1px 2px #000;white-space:nowrap}
+nav{position:absolute;left:var(--edge);bottom:calc(clamp(18px,4.5vh,44px) + env(safe-area-inset-bottom));display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto}
+.top{position:absolute;right:var(--edge);top:calc(clamp(12px,3.5vh,36px) + env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;pointer-events:auto}
+.lk{height:44px;min-width:44px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.lk[aria-disabled=true]{cursor:default;filter:saturate(.55) brightness(.9)}
+.lk svg{width:15px;height:15px;fill:currentColor;filter:drop-shadow(0 1px 1px #6a004f)}
+#snd{padding:0;width:44px;display:grid;place-items:center}
+#snd svg{width:19px;height:19px;filter:drop-shadow(0 1px 1px #6a004f)}#snd .off{display:none}#snd[aria-pressed=false] .on{display:none}#snd[aria-pressed=false] .off{display:inline}
+.hud{position:absolute;right:var(--edge);top:calc(clamp(12px,3.5vh,36px) + 58px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;padding:9px 14px 9px 10px;border-radius:999px;
+  background:linear-gradient(180deg,#2a0b44cc,#14052acc) padding-box,var(--chrome) border-box;border:2px solid transparent;box-shadow:0 6px 20px #0007,inset 0 1px 0 #fff5}
+.hud img{width:42px;height:18px;border-radius:3px;box-shadow:0 0 0 1px #0006,0 2px 6px #0008;transform:rotate(-6deg)}
+.hud .x{font:400 13px/1 var(--f-ui);color:var(--soft)}
+.cash{font:400 clamp(15px,1.55vw,21px)/1 var(--f-num);letter-spacing:.02em;color:#fff;text-shadow:0 0 8px #38e8ff,0 2px 0 #4a0a7a;font-variant-numeric:tabular-nums}
+.hearts{display:flex;gap:2px;margin-left:4px}.hearts svg{width:17px;height:17px;filter:drop-shadow(0 0 4px #ff3fd2) drop-shadow(0 1px 1px #5a0040)}
+.hint{position:absolute;right:var(--edge);bottom:calc(clamp(22px,4.5vh,48px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;font:400 9px/1.5 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:#d9fbff;text-shadow:0 0 10px #38e8ff,0 1px 2px #000;transition:opacity .4s}
+.hint-ico{position:relative;flex:none;width:22px;height:34px;border-radius:12px;border:2px solid transparent;background:linear-gradient(#1a0730,#1a0730) padding-box,var(--chrome) border-box}
+.hint-ico i{position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--cyan);box-shadow:0 0 6px var(--cyan);animation:wheel 1.4s ease-in infinite}
+.hint .t-touch{display:none}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+@media (pointer:coarse){.hint .t-mouse{display:none}.hint .t-touch{display:inline}}
+.ui.nav-used .hint{opacity:0}
+.tapme{position:absolute;left:50%;bottom:calc(clamp(96px,17vh,160px) + env(safe-area-inset-bottom));transform:translateX(-50%);font:400 10px/1 var(--f-ui);letter-spacing:.16em;color:#fff;text-shadow:0 0 10px var(--pink),0 0 22px var(--pink),0 1px 2px #000;opacity:0;transition:opacity .4s;white-space:nowrap}
+.tapme.on{opacity:1;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+/* the cat's speech bubble */
+.bubble{position:fixed;left:0;top:0;z-index:7;pointer-events:none;padding:11px 16px 10px;border-radius:20px;background:linear-gradient(180deg,#fff,#ffe1f8);color:#3a0034;font:900 clamp(14px,1.5vw,19px)/1.1 var(--f-body);letter-spacing:.01em;white-space:nowrap;
+  box-shadow:0 0 0 3px #ff3fd2,0 8px 22px #0007;opacity:0;transform:translate(-10%,-100%) scale(.6);transform-origin:10% 100%;transition:opacity .18s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-12px;border:8px solid transparent;border-top:12px solid #ffe1f8;filter:drop-shadow(0 3px 0 #ff3fd2)}
+.bubble.on{opacity:1;transform:translate(-10%,-100%) scale(1)}
+/* big chrome pop: ROYAL FLUSH */
+.toast{position:fixed;left:50%;top:34%;z-index:7;pointer-events:none;display:grid;justify-items:center;gap:6px;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.3,1.7,.5,1)}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.toast b{font:400 clamp(30px,6vw,78px)/1 var(--f-ui);letter-spacing:.03em;background:linear-gradient(180deg,#fff 10%,#ffd1f6 38%,#ff3fd2 52%,#ffe7ff 70%,#9ff6ff 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px #5a0a6a;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #3a0446) drop-shadow(0 0 18px #ff3fd2aa);white-space:nowrap}
+.toast span{font:400 clamp(16px,2.4vw,30px)/1 var(--f-num);color:#7dffb0;text-shadow:0 0 12px #3dff8f,0 2px 0 #0a3a20}
+
+/* ---------- About ---------- */
+.about{position:absolute;right:var(--edge);top:52%;width:min(400px,36vw);padding:30px 22px 18px;pointer-events:none;opacity:0;visibility:hidden;
+  transform:translate(30px,-46%) scale(.96);transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s .3s;font:800 17px/1.3 var(--f-body);color:var(--soft)}
+.about.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(0,-46%);transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1),visibility 0s}
+.tab{position:absolute;left:22px;top:-15px;padding:7px 14px 6px;border-radius:999px;font:400 9px/1 var(--f-ui);letter-spacing:.2em;color:#032a3a;
+  background:linear-gradient(180deg,#d8feff,#5ff0ff 50%,#0fa6cf) padding-box,var(--chrome) border-box;border:2px solid transparent;box-shadow:0 4px 12px #38e8ff55;white-space:nowrap}
+.about h2{font:400 21px/1.15 var(--f-ui);color:#fff;letter-spacing:.02em;text-shadow:0 0 14px #ff3fd2,0 2px 0 #4a0a5a;margin:4px 0 10px}
+.about p{margin-bottom:14px;text-shadow:0 1px 2px #0008}
+.about dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 16px;padding-top:12px;border-top:2px solid #ffffff2a}
+.about dt{font:400 8px/1.6 var(--f-ui);letter-spacing:.18em;color:var(--cyan);text-transform:uppercase;text-shadow:0 0 8px #38e8ff88}
+.about dd{font-size:15px;color:#fff;text-shadow:0 1px 2px #0008;overflow-wrap:anywhere}
+.gems{display:flex;gap:3px}.gems svg{width:16px;height:16px;filter:drop-shadow(0 0 4px #9ff6ff)}
+.ca{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ca code{font:inherit;overflow-wrap:anywhere}
+.ca .gb{min-height:30px;padding:8px 12px 7px;font-size:8px}
+
+/* ---------- Memes: a slot machine ---------- */
+.gal{position:absolute;right:calc(var(--edge) + 26px);top:50%;width:min(370px,33vw);transform:translate(30px,-46%) scale(.96);pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .3s,transform .4s cubic-bezier(.3,1.4,.5,1),visibility 0s .3s}
+.gal.on{opacity:1;visibility:visible;pointer-events:auto;transform:translate(0,-46%);transition:opacity .3s,transform .45s cubic-bezier(.3,1.4,.5,1),visibility 0s}
+.slot{padding:14px 14px 12px}
+.slot-top{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 12px;font:400 15px/1 var(--f-ui);letter-spacing:.18em;color:#fff;text-shadow:0 0 12px #ffd34a,0 2px 0 #6a3a00}
+.bulbs{display:flex;gap:6px}.bulbs i{width:8px;height:8px;border-radius:50%;background:#ffd34a;box-shadow:0 0 8px #ffd34a,0 0 14px #ff9a2a;animation:bulb 1s steps(2) infinite}
+.bulbs i:nth-child(2n){animation-delay:.5s}
+@keyframes bulb{50%{background:#7a4a10;box-shadow:none}}
+.reel{position:relative;width:100%;aspect-ratio:1;max-height:calc(100vh - 360px);margin:0 auto;border-radius:18px;overflow:hidden;background:#100418;
+  box-shadow:inset 0 0 0 3px #fff8,inset 0 10px 24px #000a,0 0 0 2px #6b6494}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip div{width:100%;aspect-ratio:1;background:#100418 center/cover no-repeat}
+.reel .glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#fff5 0%,#fff0 26%,#fff0 70%,#0006 100%);border-radius:18px}
+.reel.spin .strip{filter:blur(2px) saturate(1.3)}
+.cap{display:flex;align-items:center;gap:8px;margin-top:12px}
+.cap p{flex:1;text-align:center;font:900 16px/1.2 var(--f-body);color:#fff;text-shadow:0 1px 2px #0009}
+.cap b{font-weight:900;color:#9ff6ff}
+.cap .n{display:block;font:400 8px/2 var(--f-ui);letter-spacing:.2em;color:#ffd34a}
+.cap .gb{flex:none;width:44px;padding:0;display:grid;place-items:center}
+.tri{width:12px;height:12px;fill:currentColor}
+#lever{position:absolute;right:-30px;top:16%;width:34px;height:190px;border:0;background:none;cursor:pointer;padding:0}
+#lever .stick{position:absolute;left:13px;top:24px;width:8px;height:120px;border-radius:4px;background:var(--chrome);box-shadow:0 2px 6px #0008;transform-origin:50% 100%;transition:transform .25s cubic-bezier(.5,0,.3,1.6)}
+#lever .ball{position:absolute;left:3px;top:4px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff5a9a 28%,#c3004a 70%,#6a0026);box-shadow:0 4px 10px #0009;transition:transform .25s cubic-bezier(.5,0,.3,1.6)}
+#lever .hub{position:absolute;left:5px;top:138px;width:24px;height:30px;border-radius:8px;background:var(--chrome);box-shadow:0 2px 6px #0008}
+#lever.pull .stick{transform:scaleY(-.2)}#lever.pull .ball{transform:translateY(118px)}
+
+/* ---------- intro: skip + enter ---------- */
+#skip{position:fixed;right:var(--edge);top:calc(clamp(14px,3.5vh,36px) + env(safe-area-inset-top));z-index:8;display:none}
+#skip.on{display:block}
+#enter{position:fixed;left:50%;bottom:calc(15vh + env(safe-area-inset-bottom));z-index:8;transform:translateX(-50%);font-size:13px;letter-spacing:.24em;padding:19px 30px 18px 34px;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#enter.on{opacity:1;visibility:visible;transition:opacity .5s,visibility 0s;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 5px 34px #ff3fd2cc,inset 0 -4px 8px #5a005088;filter:brightness(1.12)}}
+
+/* ---------- loader ---------- */
+.gate{position:fixed;inset:0;z-index:9;display:grid;place-items:center;overflow:hidden;background:#14031f;transition:opacity .7s}
+.gate.off{opacity:0;pointer-events:none}
+.gate::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,#ff3fd2,#7b2cff,#38e8ff,#ff3fd2,#9b4dff,#ff3fd2);filter:blur(60px) saturate(1.2);opacity:.55;animation:spin 14s linear infinite}
+.gate::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#0000 35%,#14031fe6 85%),repeating-radial-gradient(circle at 50% 50%,#fff1 0 1px,#0000 1px 9px);pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gate-in{position:relative;z-index:1;display:grid;justify-items:center;gap:22px;text-align:center;padding:0 18px}
+.glogo{width:min(640px,86vw);height:auto;filter:drop-shadow(0 10px 30px #ff3fd277);animation:bob 3s ease-in-out infinite}
+.pbar{width:min(360px,70vw);height:22px;border-radius:999px;border:2px solid transparent;background:linear-gradient(#1a0730,#1a0730) padding-box,var(--chrome) border-box;box-shadow:0 6px 20px #0008,inset 0 2px 6px #000a;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:999px;background:repeating-linear-gradient(-45deg,#ff7be4 0 10px,#e02bb8 10px 20px);box-shadow:inset 0 3px 0 #fff8,0 0 14px #ff3fd2;background-size:28px 28px;animation:stripes .8s linear infinite;transition:width .25s}
+@keyframes stripes{to{background-position:28px 0}}
+.gate .sub{font:400 11px/1.6 var(--f-ui);letter-spacing:.3em;color:#fff;text-shadow:0 0 12px #ff3fd2,0 1px 2px #000;text-transform:uppercase}
+.gate .err{display:none;font:800 18px/1.3 var(--f-body);max-width:40ch;color:#ffd6f4}
+.spk{position:absolute;width:26px;height:26px;pointer-events:none;background:conic-gradient(from 45deg,#0000 0 20%,#fff 25%,#0000 30% 45%,#fff 50%,#0000 55% 70%,#fff 75%,#0000 80% 95%,#fff 100%);-webkit-mask:radial-gradient(circle,#000 0 14%,#0000 60%);mask:radial-gradient(circle,#000 0 14%,#0000 60%);animation:twk 2.4s ease-in-out infinite;opacity:0}
+@keyframes twk{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:760px){
+  .logo img{width:min(200px,52vw)}
+  .tag{font-size:7px;letter-spacing:.24em}
+  .hud{top:auto;bottom:calc(clamp(18px,4.5vh,44px) + 54px + env(safe-area-inset-bottom));right:auto;left:var(--edge);padding:7px 11px 7px 8px}
+  .hud img{width:34px;height:15px}.cash{font-size:14px}.hearts svg{width:14px;height:14px}
+  .about{left:12px;right:12px;width:auto;top:auto;bottom:calc(max(96px,13vh) + 52px + env(safe-area-inset-bottom));padding:24px 15px 12px;font-size:15px;transform:translateY(20px)}
+  .about.on{transform:none}
+  .about p{display:none}
+  .about h2{font-size:16px;margin-bottom:8px}
+  .about dl{gap:7px 12px;padding-top:9px}.about dd{font-size:13px}.about dt{font-size:7px}
+  .gal{left:50%;right:auto;top:auto;bottom:calc(max(96px,13vh) + 50px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:min(300px,80vw)}
+  .gal.on{transform:translate(-50%,0)}
+  .reel{width:min(100%,27vh)}
+  .tapme{bottom:calc(150px + env(safe-area-inset-bottom))}
+  .slot{padding:10px 10px 9px}.slot-top{font-size:12px;margin-bottom:8px}
+  .cap p{font-size:14px}.cap{margin-top:8px}
+  #lever{display:none}
+  .hint{display:none}
+  nav{gap:7px}
+  nav button{padding:14px 13px 13px;font-size:10px}
+  .bubble{font-size:14px}
+  #enter{font-size:12px;padding:17px 24px 16px 28px}
+}
+@media (min-width:761px) and (max-height:720px){.about{width:min(380px,40vw);padding:26px 20px 14px;font-size:15px}.about p{display:none}.about h2{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.logo img,.glogo,.hint-ico i,#enter.on,.tapme.on,.gate::before,.spk,.bulbs i,.pbar i{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="A cat in a red sequin suit dancing in a glossy Y2K nightclub, under a mirror ball, with cash raining down"></canvas>
+<div class="bar t" aria-hidden="true"></div><div class="bar b" aria-hidden="true"></div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="bubble" id="bubble" aria-hidden="true"></div>
+<div class="toast" id="toast" aria-live="polite"><b id="toastT"></b><span id="toastS"></span></div>
+
+<div class="ui" id="ui">
+  <div class="logo"><h1><img src="img/logo_s.webp" alt="Money Maxxing" width="760" height="252"></h1><p class="tag">STACK · FLEX · REPEAT</p></div>
+  <nav aria-label="Sections">
+    <button type="button" aria-pressed="true">Home</button>
+    <button type="button" aria-pressed="false">About</button>
+    <button type="button" aria-pressed="false">Memes</button>
+  </nav>
+  <div class="top">
+    <div id="links" role="group" aria-label="Project links" style="display:flex;gap:8px"></div>
+    <button id="snd" class="gb" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 6h3l4-3v10l-4-3H2z"/><path class="on" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M11 5.5c1 .8 1 4.2 0 5M12.8 3.8c2 1.8 2 6.6 0 8.4"/><path class="off" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M11 6l4 4M15 6l-4 4"/></svg>
+    </button>
+  </div>
+  <div class="hud" aria-hidden="true">
+    <img src="img/bill.webp" alt=""><span class="x">×</span><span class="cash" id="cash">1,000,000</span>
+    <span class="hearts"><svg viewBox="0 0 16 16"><path fill="#ff4fd8" d="M8 14.5 1.6 8.3A3.9 3.9 0 0 1 8 3.6a3.9 3.9 0 0 1 6.4 4.7z"/><path fill="#fff9" d="M4 4.6c-1.1.3-1.6 1.2-1.5 2.1.6-.9 1.3-1.4 2.2-1.6z"/></svg><svg viewBox="0 0 16 16"><path fill="#ff4fd8" d="M8 14.5 1.6 8.3A3.9 3.9 0 0 1 8 3.6a3.9 3.9 0 0 1 6.4 4.7z"/><path fill="#fff9" d="M4 4.6c-1.1.3-1.6 1.2-1.5 2.1.6-.9 1.3-1.4 2.2-1.6z"/></svg><svg viewBox="0 0 16 16"><path fill="#ff4fd8" d="M8 14.5 1.6 8.3A3.9 3.9 0 0 1 8 3.6a3.9 3.9 0 0 1 6.4 4.7z"/><path fill="#fff9" d="M4 4.6c-1.1.3-1.6 1.2-1.5 2.1.6-.9 1.3-1.4 2.2-1.6z"/></svg></span>
+  </div>
+  <div class="hint" aria-hidden="true"><span class="hint-ico"><i></i></span><span><span class="t-mouse">Scroll, click or use the arrow keys</span><span class="t-touch">Swipe up or tap the menu</span></span></div>
+  <p class="tapme" id="tapme" aria-hidden="true">TAP THE CAT TO MAKE IT RAIN</p>
+
+  <section class="about panel" id="about" aria-labelledby="about-t" aria-hidden="true">
+    <div class="tab">VIP FILE · TABLE #001</div>
+    <h2 id="about-t">About Money Maxxing</h2>
+    <p>A grown cat in a red sequin suit who turned one dollar into a lifestyle. He doesn't save money. He maxxes it: makes it rain on the dance floor, wins every hand at the VIP table, and answers the phone with a roll of hundreds.</p>
+    <dl>
+      <div><dt>Class</dt><dd>Cat, fully grown</dd></div>
+      <div><dt>Suit</dt><dd>Red sequins, tailored</dd></div>
+      <div><dt>Strategy</dt><dd>Max everything</dd></div>
+      <div><dt>Status</dt><dd>Rich. Unbothered.</dd></div>
+      <div><dt>CA</dt><dd class="ca" id="ca"><code>Coming soon</code></dd></div>
+      <div><dt>Drip</dt><dd class="gems" id="gems" aria-label="5 of 5 diamonds"></dd></div>
+    </dl>
+  </section>
+
+  <div class="gal" id="gal" aria-hidden="true">
+    <div class="slot panel">
+      <div class="slot-top"><span class="bulbs"><i></i><i></i><i></i></span>MAXX SLOTS<span class="bulbs"><i></i><i></i><i></i></span></div>
+      <div class="reel" id="reel" role="img"><div class="strip" id="strip"></div><div class="glass"></div></div>
+      <div class="cap">
+        <button class="gb" id="galPrev" type="button" aria-label="Previous meme"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M8 0v10L1 5z"/></svg></button>
+        <p id="galCap"></p>
+        <button class="gb" id="galNext" type="button" aria-label="Next meme"><svg class="tri" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 0v10l7-5z"/></svg></button>
+      </div>
+    </div>
+    <button id="lever" type="button" aria-label="Pull the lever for a random meme"><span class="stick"></span><span class="hub"></span><span class="ball"></span></button>
+  </div>
+</div>
+
+<button id="skip" class="gb" type="button">Skip</button>
+<button id="enter" class="gb" type="button">Enter the club</button>
+
+<div class="gate" id="gate">
+  <div class="gate-in">
+    <img class="glogo" src="img/logo.webp" alt="Money Maxxing" width="1536" height="509">
+    <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+    <p class="sub" id="psub">Counting cash · 0%</p>
+    <p class="err" id="err">This browser can't run the 3D club. Try a recent Chrome, Safari or Firefox with hardware acceleration on.</p>
+    <p class="sr" id="prog" aria-live="polite">Loading</p>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
