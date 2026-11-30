@@ -10,7 +10,7 @@ import { Club } from './club.js';
 /* ======== edit these when the links are live ======== */
 const CONFIG = {
   ca: '',   // contract address
-  x: '',    // e.g. 'https://x.com/yourhandle'
+  x: 'https://x.com/moneymaxxio',
 };
 const MEMES = [
   { img: 'img/m1.webp', name: 'Make it rain', ask: 'The dance floor is a bank.' },
