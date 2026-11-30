@@ -1,7 +1,7 @@
 // Sound: the club song (looped between two bar lines), recorded effects, and a few synthesized blips.
 // In the counting room the song plays muffled, as if through the wall; it opens up as you dive into the club.
 const r = (a, b) => a + Math.random() * (b - a);
-export const SONG = { loopStart: 9.717, loopEnd: 56.169, first: .045, beat: 60 / 124 };
+export const SONG = { loopStart: 1.7208, loopEnd: 35.054, first: .0592, beat: 60 / 144.02 };
 const FX = ['ching', 'counter', 'chips', 'scratch', 'jackpot', 'reels'];
 
 export class Sound {
@@ -9,7 +9,7 @@ export class Sound {
   // start downloading right away; decoding waits for the audio context (first tap)
   preload(base = 'audio/') {
     const get = (u) => fetch(u).then(x => x.ok ? x.arrayBuffer() : null).catch(() => null);
-    this.bytes.song = get(base + 'song.mp3?v=1');
+    this.bytes.song = get(base + 'song.mp3?v=2');
     for (const f of FX) this.bytes[f] = get(base + f + '.mp3?v=1');
   }
   init() {
